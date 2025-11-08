@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Schlafrechner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#05060a">
+
+  <!-- iOS PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Schlafrechner">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #05060a;
+      --card: #0b0f18;
+      --accent: #f8b3cf;
+      --accent-strong: #f6a4c6;
+      --accent-light: #fbd2e3;
+      --accent-lighter: #fde3ed;
+      --text-main: #fdf2ff;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148,163,253,0.16);
+      --radius-xl: 16px;
+      --radius-md: 10px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at top, rgba(249,168,212,0.08), transparent), var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 420px;
+      background: radial-gradient(circle at top left, rgba(249,168,212,0.1), transparent), var(--card);
+      border-radius: var(--radius-xl);
+      padding: 24px 18px 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      position: relative;
+    }
+
+    .zzz-floating {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .zzz-floating span {
+      display: block;
+      color: #fff;
+      text-shadow:
+        0 0 6px rgba(255,255,255,0.6),
+        0 0 12px rgba(249,168,212,0.5),
+        0 0 18px rgba(249,168,212,0.35);
+      animation: floatZ 4s ease-in-out infinite alternate;
+      opacity: 0.9;
+    }
+
+    .zzz-floating span:nth-child(1) { font-size: 20px; animation-delay: 0s; }
+    .zzz-floating span:nth-child(2) { font-size: 14px; animation-delay: 1s; }
+    .zzz-floating span:nth-child(3) { font-size: 10px; animation-delay: 2s; }
+
+    @keyframes floatZ {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.9;
+        text-shadow: 0 0 6px rgba(255,255,255,0.5), 0 0 10px rgba(249,168,212,0.4);
+      }
+      50% {
+        transform: translateY(-3px) scale(1.05);
+        opacity: 1;
+        text-shadow: 0 0 8px rgba(255,255,255,0.8), 0 0 14px rgba(249,168,212,0.6);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.9;
+      }
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-top: 28px;
+      margin-bottom: 2px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-align: left;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-md);
+      background: rgba(9,9,13,0.96);
+      border: 1px solid rgba(75,85,99,0.8);
+      margin-bottom: 4px;
+    }
+
+    .input-wrap span {
+      font-size: 9px;
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(249,168,212,0.08);
+    }
+
+    input[type="time"] {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      min-height: 28px;
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.8;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 2px;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(
+        90deg,
+        var(--accent-strong) 0%,
+        var(--accent-light) 45%,
+        var(--accent-lighter) 85%,
+        #ffffff 100%
+      );
+      color: #1e1e1e;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, opacity 0.08s ease;
+      box-shadow: 0 4px 12px rgba(248,179,207,0.35);
+    }
+
+    button:hover {
+      box-shadow: 0 5px 14px rgba(248,179,207,0.5);
+      opacity: 0.98;
+      transform: scale(1.01);
+    }
+
+    button:active {
+      transform: scale(0.99);
+      box-shadow: 0 2px 6px rgba(248,179,207,0.3);
+      opacity: 0.95;
+    }
+
+    .results {
+      margin-top: 9px;
+      padding: 8px 8px 5px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at top, rgba(249,168,212,0.08), transparent), rgba(5,7,11,0.98);
+      border-top: 1px solid rgba(75,85,99,0.85);
+      border-bottom: 1px solid rgba(75,85,99,0.85);
+      border-left: none; border-right: none;
+      font-size: 11px;
+    }
+
+    .results-title {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .time-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(31,41,55,0.6);
+      gap: 6px;
+    }
+
+    .time-row:last-child { border-bottom: none; }
+
+    .time-label {
+      font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .badge {
+      font-size: 8px; padding: 2px 6px 3px;
+      border-radius: 999px;
+      background: rgba(249,168,212,0.06);
+      color: var(--accent);
+      border: 1px solid rgba(249,168,212,0.4);
+    }
+
+    .time-meta {
+      font-size: 8.5px; color: var(--text-muted);
+      text-align: right; line-height: 1.4;
+    }
+
+    .now-status {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(75,85,99,0.6);
+      font-size: 9px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .now-label {
+      margin-bottom: 4px;
+      color: var(--text-main);
+      font-size: 9px;
+      opacity: 0.9;
+    }
+
+    .gauge {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gauge-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 7px;
+      color: var(--text-muted);
+      padding: 0 2px;
+      opacity: 0.9;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(248,179,207,0.6),
+        rgba(251,210,227,0.75),
+        rgba(253,230,241,0.9)
+      );
+      overflow: visible;
+      margin: 0 2px;
+    }
+
+    .gauge-pointer {
+      position: absolute;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+      transform: translate(-50%, -50%);
+      transition: left 0.35s ease-out, transform 0.25s ease-out;
+    }
+
+    .gauge-pointer.wiggle {
+      animation: wiggle 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes wiggle {
+      0%   { transform: translate(-50%, -50%) translateX(-1px); }
+      100% { transform: translate(-50%, -50%) translateX(1px); }
+    }
+
+    .gauge-text {
+      font-size: 8px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+  </style>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="zzz-floating">
+      <span>Z</span>
+      <span>Z</span>
+      <span>Z</span>
+    </div>
+
+    <h1>Schlafrechner</h1>
+    <div class="subtitle">Finde Einschlafzeiten, die zu deinem Morgen passen.</div>
+
+    <label for="wakeTime">Späteste Aufstehzeit</label>
+    <div class="input-wrap">
+      <input type="time" id="wakeTime" value="05:00">
+      <span>Fix-Zeit</span>
+    </div>
+    <div class="hint">Basis: 90-Minuten-Zyklen + ca. 15 Min. Einschlafzeit.</div>
+
+    <button onclick="calculateTimes()">Einschlafzeiten berechnen</button>
+
+    <div id="results" class="results" style="display:none;"></div>
+
+    <div class="now-status">
+      <div class="now-label">Wenn du jetzt schlafen gehst:</div>
+      <div class="gauge">
+        <div class="gauge-scale">
+          <span>Zombie</span>
+          <span>ok</span>
+          <span>fit</span>
+        </div>
+        <div class="gauge-track">
+          <div id="gaugePointer" class="gauge-pointer"></div>
+        </div>
+        <div id="gaugeText" class="gauge-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function calculateTimes() {
+      const wakeInput = document.getElementById('wakeTime').value;
+      const resultsBox = document.getElementById('results');
+      if (!wakeInput) return;
+      const [wakeH, wakeM] = wakeInput.split(':').map(Number);
+      let wakeMinutes = wakeH * 60 + wakeM;
+      const fallAsleep = 15;
+      const cycles = [6,5,4,3];
+      let html = '<div class="results-title">Empfohlene Einschlafzeiten</div>';
+      cycles.forEach(c => {
+        let total = wakeMinutes - fallAsleep - c * 90;
+        while (total < 0) total += 24 * 60;
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        const hh = (h < 10 ? '0' : '') + h;
+        const mm = (m < 10 ? '0' : '') + m;
+        const label = `${hh}:${mm}`;
+        const badge = ['Notfall','solide','optimal','sehr erholt'][6 - c] || '';
+        html += `
+          <div class="time-row">
+            <div class="time-label">
+              ${label}
+              <span class="badge">${badge}</span>
+            </div>
+            <div class="time-meta">
+              ${c} Zyklen<br>${(c * 1.5).toFixed(1).replace('.', ',')} Std.
+            </div>
+          </div>`;
+      });
+      resultsBox.innerHTML = html;
+      resultsBox.style.display = 'block';
+      updateNowGauge();
+    }
+
+    function updateNowGauge() {
+      const wakeInput = document.getElementById('wakeTime').value;
+      const p = document.getElementById('gaugePointer');
+      const t = document.getElementById('gaugeText');
+      if (!wakeInput) return;
+      const [h, m] = wakeInput.split(':').map(Number);
+      const w = h * 60 + m;
+      const n = new Date();
+      const nm = n.getHours() * 60 + n.getMinutes();
+      let diff = w - nm;
+      if (diff <= 0) diff += 24 * 60;
+      const cycles = (diff - 15) / 90;
+      let score = Math.max(0, Math.min(1, (cycles - 2) / 4));
+      p.style.left = (score * 100) + '%';
+      p.classList.toggle('wiggle', score > 0.05 && score < 0.95);
+      let msg = '';
+      if (cycles < 2) msg = 'Kaum Schlaf – bitte nicht.';
+      else if (cycles < 3) msg = 'Sehr wenig – du wirst kämpfen.';
+      else if (cycles < 4) msg = 'Notfallmodus – müde.';
+      else if (cycles < 5) msg = 'Okay – halbwegs erholt.';
+      else if (cycles < 6) msg = 'Gut – solide fit.';
+      else msg = 'Sehr gut – erholt.';
+      t.textContent = msg;
+    }
+
+    calculateTimes();
+    updateNowGauge();
+    setInterval(updateNowGauge, 60000);
+  </script>
+</body>
+</html>
